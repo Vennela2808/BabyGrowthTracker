@@ -84,7 +84,7 @@ return(
 value={activeBaby?.id}
 onChange={(e)=>{
 
-const b=babies.find(x=>x.id==e.target.value)
+const b = babies.find(x => x.id === Number(e.target.value))
 
 setActiveBaby(b)
 
