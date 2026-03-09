@@ -16,33 +16,42 @@ const vaccineSchedule = [
 { name:"MMR", days:270 }
 ]
 
+
+/* Load babies from storage */
+
 useEffect(()=>{
 
 const saved = JSON.parse(localStorage.getItem("babies"))
 
-if(saved !== null){
+if(saved && saved.length>0){
 setBabies(saved)
 setActiveBaby(saved[0])
 }
 
 },[])
 
+
+/* Save babies */
+
 useEffect(()=>{
+
 localStorage.setItem("babies",JSON.stringify(babies))
+
 },[babies])
 
 
-/* Upload Photo */
+
+/* Upload baby photo */
 
 const handlePhotoUpload=(e)=>{
 
 const file = e.target.files[0]
 
-if(file !== undefined){
+if(file){
 
 const reader = new FileReader()
 
-reader.onloadend=()=>{
+reader.onloadend = () => {
 setPhoto(reader.result)
 }
 
@@ -53,13 +62,14 @@ reader.readAsDataURL(file)
 }
 
 
-/* Add Baby */
+
+/* Add new baby */
 
 const addBaby=(e)=>{
 
 e.preventDefault()
 
-if(name === "" || dob === "") return
+if(!name || !dob) return
 
 const newBaby={
 id:Date.now(),
@@ -81,7 +91,8 @@ setPhoto("")
 }
 
 
-/* Age Calculator */
+
+/* Calculate baby age */
 
 const calculateAge=(dob)=>{
 
@@ -91,16 +102,19 @@ const today = new Date()
 let months = (today.getFullYear()-birth.getFullYear())*12
 months += today.getMonth()-birth.getMonth()
 
-return months + " months"
+return months+" months"
 
 }
 
 
-/* Next Vaccine */
 
-const getNextVaccine=()=>{
+/* Next vaccine calculation */
 
-if(activeBaby === null) return null
+const getNextVaccine = () => {
+
+if(!activeBaby || !activeBaby.dob){
+return null
+}
 
 const today = new Date()
 
@@ -114,7 +128,10 @@ if(due > today){
 
 const diff = Math.ceil((due - today)/(1000*60*60*24))
 
-return {name:v.name,days:diff}
+return {
+name:v.name,
+days:diff
+}
 
 }
 
@@ -127,12 +144,14 @@ return null
 const next = getNextVaccine()
 
 
-/* Vaccine Progress */
+
+/* Vaccine progress */
 
 const vaccinesTaken = activeBaby?.growth?.length || 0
 const totalVaccines = vaccineSchedule.length
 
 const progress = Math.min((vaccinesTaken/totalVaccines)*100,100)
+
 
 
 return(
@@ -142,6 +161,9 @@ return(
 <h2>👶 Baby Dashboard</h2>
 
 
+
+{/* ADD BABY FORM */}
+
 <div className="card">
 
 <h3>Add Baby</h3>
@@ -149,6 +171,7 @@ return(
 <form onSubmit={addBaby}>
 
 <input
+type="text"
 placeholder="Baby Name"
 value={name}
 onChange={(e)=>setName(e.target.value)}
@@ -166,14 +189,17 @@ accept="image/*"
 onChange={handlePhotoUpload}
 />
 
-<button>Add Baby</button>
+<button type="submit">Add Baby</button>
 
 </form>
 
 </div>
 
 
-{babies.length > 0 && (
+
+{/* BABY SELECTOR */}
+
+{babies.length>0 && (
 
 <div className="card">
 
@@ -183,9 +209,11 @@ onChange={handlePhotoUpload}
 value={activeBaby?.id}
 onChange={(e)=>{
 
-const b = babies.find(x => x.id === Number(e.target.value))
+const selected = babies.find(
+b => b.id === Number(e.target.value)
+)
 
-setActiveBaby(b)
+setActiveBaby(selected)
 
 }}
 >
@@ -203,6 +231,9 @@ setActiveBaby(b)
 )}
 
 
+
+{/* BABY PROFILE */}
+
 {activeBaby && (
 
 <div className="card">
@@ -218,22 +249,35 @@ style={{
 width:"120px",
 height:"120px",
 borderRadius:"50%",
-objectFit:"cover"
+objectFit:"cover",
+display:"block",
+margin:"10px auto"
 }}
 />
 
-):( <p>No photo uploaded</p> )}
+):(
 
-<h3>{activeBaby.name}</h3>
+<p style={{textAlign:"center"}}>No photo uploaded</p>
 
-<p>DOB: {activeBaby.dob}</p>
+)}
 
-<p>Age: {calculateAge(activeBaby.dob)}</p>
+<h3 style={{textAlign:"center"}}>{activeBaby.name}</h3>
+
+<p style={{textAlign:"center"}}>
+DOB: {activeBaby.dob}
+</p>
+
+<p style={{textAlign:"center"}}>
+Age: {calculateAge(activeBaby.dob)}
+</p>
 
 </div>
 
 )}
 
+
+
+{/* VACCINE PROGRESS */}
 
 {activeBaby && (
 
@@ -267,7 +311,10 @@ height:"100%"
 )}
 
 
-{activeBaby && next && (
+
+{/* NEXT VACCINE */}
+
+{activeBaby && next !== null && (
 
 <div className="next-vaccine-card">
 
@@ -280,6 +327,8 @@ height:"100%"
 </div>
 
 )}
+
+
 
 </div>
 
