@@ -20,7 +20,7 @@ useEffect(()=>{
 
 const saved = JSON.parse(localStorage.getItem("babies"))
 
-if(saved){
+if(saved !== null){
 setBabies(saved)
 setActiveBaby(saved[0])
 }
@@ -38,7 +38,7 @@ const handlePhotoUpload=(e)=>{
 
 const file = e.target.files[0]
 
-if(file){
+if(file !== undefined){
 
 const reader = new FileReader()
 
@@ -59,7 +59,7 @@ const addBaby=(e)=>{
 
 e.preventDefault()
 
-if(!name || !dob) return
+if(name === "" || dob === "") return
 
 const newBaby={
 id:Date.now(),
@@ -100,7 +100,7 @@ return months + " months"
 
 const getNextVaccine=()=>{
 
-if(!activeBaby) return null
+if(activeBaby === null) return null
 
 const today = new Date()
 
@@ -173,7 +173,7 @@ onChange={handlePhotoUpload}
 </div>
 
 
-{babies.length>0 && (
+{babies.length > 0 && (
 
 <div className="card">
 
@@ -183,7 +183,7 @@ onChange={handlePhotoUpload}
 value={activeBaby?.id}
 onChange={(e)=>{
 
-const b = babies.find(x=>x.id == e.target.value)
+const b = babies.find(x => x.id === Number(e.target.value))
 
 setActiveBaby(b)
 

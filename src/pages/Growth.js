@@ -21,7 +21,7 @@ useEffect(()=>{
 
 const saved = JSON.parse(localStorage.getItem("babies"))
 
-if(saved){
+if(saved !== null){
 setBabies(saved)
 setActiveBaby(saved[0])
 }
@@ -33,7 +33,7 @@ const addRecord=(e)=>{
 
 e.preventDefault()
 
-if(!activeBaby) return
+if(activeBaby === null) return
 
 const newRecord={
 date:new Date().toLocaleDateString(),
@@ -43,7 +43,7 @@ height:Number(height)
 
 const updated=babies.map(b=>{
 
-if(b.id===activeBaby.id){
+if(b.id === activeBaby.id){
 
 return{
 ...b,
@@ -57,7 +57,7 @@ return b
 })
 
 setBabies(updated)
-setActiveBaby(updated.find(b=>b.id===activeBaby.id))
+setActiveBaby(updated.find(b=>b.id === activeBaby.id))
 
 localStorage.setItem("babies",JSON.stringify(updated))
 
@@ -74,7 +74,7 @@ return(
 <h2>📈 Growth Tracker</h2>
 
 
-{babies.length>0 && (
+{babies.length > 0 && (
 
 <div className="card">
 
@@ -84,7 +84,7 @@ return(
 value={activeBaby?.id}
 onChange={(e)=>{
 
-const b=babies.find(x=>x.id==e.target.value)
+const b=babies.find(x => x.id === Number(e.target.value))
 
 setActiveBaby(b)
 
@@ -131,7 +131,7 @@ onChange={(e)=>setHeight(e.target.value)}
 </div>
 
 
-{activeBaby && activeBaby.growth.length>0 && (
+{activeBaby && activeBaby.growth.length > 0 && (
 
 <div className="card">
 
